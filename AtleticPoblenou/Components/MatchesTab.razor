@@ -70,7 +70,7 @@
                         @NextMatch.MatchDate.ToString("ddd d MMM", EsCulture).Replace(".", "")
                     </div>
                     <div class="font-cond font-extrabold text-[38px] leading-none text-clubtext">
-                        @NextMatch.MatchDate.ToString("HH:mm")
+                        @(NextMatch.IsTimeConfirmed ? NextMatch.MatchDate.ToString("HH:mm") : "--:--")
                     </div>
                     @if (NextMatch.IsTimeConfirmed)
                     {
@@ -82,8 +82,11 @@
                     }
                 </div>
 
-                <!-- CUENTA ATRÁS HASTA EL PITIDO INICIAL -->
-                <MatchCountdown MatchDate="NextMatch.MatchDate" />
+                <!-- CUENTA ATRÁS HASTA EL PITIDO INICIAL (solo si la hora está confirmada) -->
+                @if (NextMatch.IsTimeConfirmed)
+                {
+                    <MatchCountdown MatchDate="NextMatch.MatchDate" />
+                }
 
                 @{
                     // Colores de camiseta al lado de cada nombre: los nuestros son los de la camiseta que llevamos
@@ -177,7 +180,7 @@
                                     }
                                 </div>
                                 <div class="text-[11px] text-muted">
-                                    @NextMatch.MatchDate.ToString("ddd d/MM HH:mm") h · Viento: @_matchWeather.WindSpeed km/h · Humedad: @_matchWeather.Humidity%
+                                    @(NextMatch.IsTimeConfirmed ? $"{NextMatch.MatchDate:ddd d/MM HH:mm} h" : $"{NextMatch.MatchDate:ddd d/MM} · Hora a confirmar") · Viento: @_matchWeather.WindSpeed km/h · Humedad: @_matchWeather.Humidity%
                                 </div>
                             </div>
                         </div>
@@ -464,7 +467,7 @@
                 <div class="flex items-center gap-2">
                     @if (IsAdmin)
                     {
-                        <button type="button" @onclick="() => OnOpenRoundResults.InvokeAsync()"
+                        <button type="button" @onclick="() => OnOpenRoundResults.InvokeAsync(null)"
                                 class="text-xs font-bold text-amber-500 hover:text-amber-400 flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-2.5 py-1.5 rounded-lg transition shadow-xs"
                                 title="Cargar resultados de la jornada">
                             <span>⚡</span> Cargar Jornada
@@ -579,7 +582,7 @@
                             else
                             {
                                 <span class="px-2 py-0.5 rounded text-xs font-bold shrink-0 @(match.Status == MatchStatus.Finished ? "bg-well2 text-ink2" : "bg-infobg text-infotext border border-info/40")">
-                                    @(match.Status == MatchStatus.Finished ? "FINALIZADO" : match.MatchDate.ToString("ddd dd/MM HH:mm") + "h")
+                                    @(match.Status == MatchStatus.Finished ? "FINALIZADO" : match.IsTimeConfirmed ? match.MatchDate.ToString("ddd dd/MM HH:mm") + "h" : match.MatchDate.ToString("ddd dd/MM"))
                                 </span>
                             }
                             @if (match.Status == MatchStatus.Upcoming && !match.IsTimeConfirmed)
@@ -740,7 +743,7 @@
                                 }
                                 else
                                 {
-                                    <button @onclick="() => OnOpenRoundResults.InvokeAsync()"
+                                    <button @onclick="() => OnOpenRoundResults.InvokeAsync(match.Round)"
                                             class="text-xs font-bold text-amber-500 hover:text-amber-400">
                                          Editar Marcador ›
                                     </button>
@@ -787,7 +790,7 @@
                 <div class="flex items-center gap-2">
                     @if (IsAdmin)
                     {
-                        <button type="button" @onclick="() => OnOpenRoundResults.InvokeAsync()"
+                        <button type="button" @onclick="() => OnOpenRoundResults.InvokeAsync(null)"
                                 class="text-xs font-bold text-amber-500 hover:text-amber-400 flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-2.5 py-1.5 rounded-lg transition shadow-xs"
                                 title="Cargar resultados de la jornada">
                             <span>⚡</span> Cargar Resultados
@@ -987,7 +990,7 @@
     [Parameter] public EventCallback OnOpenCreateTeam { get; set; }
     [Parameter] public EventCallback<RivalTeam> OnOpenEditTeam { get; set; }
     [Parameter] public EventCallback OnOpenCreateAnnouncement { get; set; }
-    [Parameter] public EventCallback OnOpenRoundResults { get; set; }
+    [Parameter] public EventCallback<int?> OnOpenRoundResults { get; set; }
 
     protected override void OnInitialized()
     {
@@ -1034,7 +1037,7 @@
         _showTacticalModal = true;
     }
     private MatchWeatherInfo? _matchWeather;
-    private string _lastLoadedMatchId = "";
+    private string _lastLoadedWeatherKey = "";
     private string? _confirmDeleteMatchId = null;
     private string? _confirmDeleteRivalId = null;
 
@@ -1065,11 +1068,15 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        if (NextMatch != null && NextMatch.Id != _lastLoadedMatchId)
+        if (NextMatch != null)
         {
-            _lastLoadedMatchId = NextMatch.Id;
-            _matchWeather = null;
-            _matchWeather = await Weather.GetMatchWeatherAsync(NextMatch.MatchDate, NextMatch.LocationName);
+            var weatherKey = $"{NextMatch.Id}|{NextMatch.MatchDate:O}|{NextMatch.LocationName}";
+            if (weatherKey != _lastLoadedWeatherKey)
+            {
+                _lastLoadedWeatherKey = weatherKey;
+                _matchWeather = null;
+                _matchWeather = await Weather.GetMatchWeatherAsync(NextMatch.MatchDate, NextMatch.LocationName);
+            }
         }
     }
 
@@ -1117,7 +1124,9 @@
         sb.AppendLine("⚽ *CONVOCATORIA · ATLÈTIC POBLENOU*");
         sb.AppendLine($"🏆 *Competición:* {NextMatch.Competition}");
         sb.AppendLine($"🆚 *Partido:* ATº POBLENOU vs {rivalName}");
-        sb.AppendLine($"📅 *Horario:* {NextMatch.MatchDate:dddd d MMM · HH:mm} h");
+        sb.AppendLine(NextMatch.IsTimeConfirmed
+            ? $"📅 *Horario:* {NextMatch.MatchDate:dddd d MMM · HH:mm} h"
+            : $"📅 *Horario:* {NextMatch.MatchDate:dddd d MMM} · Hora a confirmar");
         sb.AppendLine($"📍 *Cancha:* {NextMatch.LocationName}");
         if (!string.IsNullOrEmpty(NextMatch.LocationUrl))
         {

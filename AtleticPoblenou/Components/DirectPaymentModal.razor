@@ -49,9 +49,9 @@
                     <div>
                         <label class="font-bold text-ink2 block mb-1">Jugador que realizó el pago</label>
                         <select @bind="_selectedPlayerId" class="w-full bg-well border border-line2 rounded-lg px-3 py-2.5 text-ink font-medium focus:border-club focus:outline-none">
-                            @foreach (var p in TeamService.GetProfiles())
+                            @foreach (var p in TeamService.GetProfiles().OrderByDescending(p => p.IsActive).ThenBy(p => p.JerseyNumber ?? 99))
                             {
-                                <option value="@p.Id">@p.FullName (@p.Nickname) - #@(p.JerseyNumber?.ToString() ?? "-")</option>
+                                <option value="@p.Id">@p.FullName (@p.Nickname) - #@(p.JerseyNumber?.ToString() ?? "-")@(p.IsActive ? "" : " (baja)")</option>
                             }
                         </select>
                     </div>
@@ -211,7 +211,8 @@
                 _category = "Cuota Jugador";
                 _selectedPlayerId = !string.IsNullOrEmpty(PreselectedPlayerId)
                     ? PreselectedPlayerId
-                    : (TeamService.GetProfiles().FirstOrDefault()?.Id ?? "");
+                    : (TeamService.GetProfiles().FirstOrDefault(p => p.IsActive)?.Id
+                       ?? TeamService.GetProfiles().FirstOrDefault()?.Id ?? "");
                 _amount = 20.00m;
                 _concept = "Cuota Octubre";
                 _method = PaymentMethod.Bizum;
@@ -230,7 +231,8 @@
             _category = "Cuota Jugador";
             if (string.IsNullOrEmpty(_selectedPlayerId))
             {
-                _selectedPlayerId = TeamService.GetProfiles().FirstOrDefault()?.Id ?? "";
+                _selectedPlayerId = TeamService.GetProfiles().FirstOrDefault(p => p.IsActive)?.Id
+                    ?? TeamService.GetProfiles().FirstOrDefault()?.Id ?? "";
             }
         }
         else

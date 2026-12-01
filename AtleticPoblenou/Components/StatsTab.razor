@@ -1,4 +1,5 @@
 @inject ITeamDataService TeamService
+@implements IDisposable
 
 <div class="space-y-4 pb-20">
 
@@ -281,6 +282,10 @@
 @code {
     private string _statType = "goals"; // "goals", "assists", "cards", "mvp"
     private string? _expandedStatRow = null;
+
+    protected override void OnInitialized() => TeamService.OnChange += HandleDataChanged;
+    private void HandleDataChanged() => InvokeAsync(StateHasChanged);
+    public void Dispose() => TeamService.OnChange -= HandleDataChanged;
 
     private void ToggleStatRow(string rowKey) => _expandedStatRow = _expandedStatRow == rowKey ? null : rowKey;
 

@@ -1109,7 +1109,7 @@ public class TeamDataService : ITeamDataService, IDisposable
     public List<Match> GetMatches() => _matches.OrderBy(m => m.MatchDate).ToList();
 
     public Match? GetNextMatch() =>
-        _matches.Where(m => m.IsOurMatch && m.Status == MatchStatus.Upcoming && m.MatchDate >= DateTime.UtcNow.AddHours(-3))
+        _matches.Where(m => m.IsOurMatch && m.Status == MatchStatus.Upcoming && m.MatchDate.ToUniversalTime() >= DateTime.UtcNow.AddHours(-3))
                 .OrderBy(m => m.MatchDate)
                 .FirstOrDefault();
 

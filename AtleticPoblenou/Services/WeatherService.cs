@@ -22,8 +22,10 @@ public class WeatherService
             LocationName = !string.IsNullOrEmpty(locationName) ? locationName : "Camp Municipal Agapito Fernández"
         };
 
+        var localMatchDate = matchDate.Kind == DateTimeKind.Utc ? matchDate.ToLocalTime() : matchDate;
+
         // Open-Meteo solo cubre 16 días; para partidos más lejanos no hay previsión.
-        if (matchDate < DateTime.Now.AddDays(-1) || matchDate > DateTime.Now.AddDays(15))
+        if (localMatchDate < DateTime.Now.AddDays(-1) || localMatchDate > DateTime.Now.AddDays(15))
         {
             return result;
         }
@@ -40,7 +42,7 @@ public class WeatherService
             if (!doc.RootElement.TryGetProperty("hourly", out var hourly)) return result;
 
             var times = hourly.GetProperty("time").EnumerateArray().Select(x => x.GetString() ?? "").ToList();
-            var matchIsoHour = matchDate.ToString("yyyy-MM-ddTHH:00");
+            var matchIsoHour = localMatchDate.ToString("yyyy-MM-ddTHH:00");
             var index = times.FindIndex(t => t.StartsWith(matchIsoHour));
             if (index < 0) return result;
 

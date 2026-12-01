@@ -201,6 +201,7 @@
 @code {
     [Parameter] public bool IsOpen { get; set; }
     [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+    [Parameter] public int? InitialRound { get; set; }
     [Parameter] public EventCallback<Match> OnOpenDetailedReport { get; set; }
 
     private int _currentRound = 1;
@@ -238,6 +239,11 @@
             _draftByRound.Clear();
             _originalSnapshots.Clear();
             _addedMatchIds.Clear();
+
+            if (InitialRound is > 0 and <= 38)
+            {
+                _currentRound = InitialRound.Value;
+            }
 
             _ourClubName = !string.IsNullOrEmpty(TeamService.GetClubSettings().ShortName)
                 ? TeamService.GetClubSettings().ShortName
@@ -384,7 +390,7 @@
         var rivals = TeamService.GetRivalTeams();
         var homeRival = rivals.FirstOrDefault(r => r.Name.Equals(_newHomeTeamName, StringComparison.OrdinalIgnoreCase));
         var awayRival = rivals.FirstOrDefault(r => r.Name.Equals(_newAwayTeamName, StringComparison.OrdinalIgnoreCase));
-        var defaultDate = _roundMatches.FirstOrDefault()?.MatchDate ?? DateTime.UtcNow;
+        var defaultDate = _roundMatches.FirstOrDefault()?.MatchDate ?? DateTime.Now;
 
         var m = new Match
         {

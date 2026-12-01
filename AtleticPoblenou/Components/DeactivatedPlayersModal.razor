@@ -66,10 +66,12 @@
                     {
                         var posName = player.Position == Position.Portero ? "Portero" :
                                       player.Position == Position.Defensa ? "Defensa" :
-                                      player.Position == Position.Centrocampista ? "Mediocampista" : "Delantero";
+                                      player.Position == Position.Centrocampista ? "Mediocampista" :
+                                      player.Position == Position.CuerpoTecnico ? "Cuerpo Técnico" : "Delantero";
                         var posColor = player.Position == Position.Portero ? "text-warn" :
                                        player.Position == Position.Defensa ? "text-info" :
-                                       player.Position == Position.Centrocampista ? "text-ok" : "text-club";
+                                       player.Position == Position.Centrocampista ? "text-ok" :
+                                       player.Position == Position.CuerpoTecnico ? "text-purple-400" : "text-club";
 
                         <div class="bg-well border border-line rounded-xl p-3.5 space-y-3">
                             <!-- Top Info Row -->

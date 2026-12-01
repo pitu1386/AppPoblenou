@@ -82,6 +82,13 @@
                          Fijar este comunicado arriba de todo en la portada
                     </label>
                 </div>
+
+                @if (!string.IsNullOrEmpty(_error))
+                {
+                    <div class="p-2.5 rounded-lg bg-clubbg border border-club/40 text-clubtext font-bold text-xs text-center">
+                        ⚠️ @_error
+                    </div>
+                }
             </div>
 
             <div class="flex gap-2 pt-2 border-t border-line">
@@ -101,19 +108,40 @@
     [Parameter] public bool IsOpen { get; set; }
     [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
 
-    private string _title = "Asado del equipo este sábado post-partido";
-    private string _content = "Muchachos, después de terminar la jornada organizamos un asado en la parrilla del club. ¡Confirmen en la encuesta de abajo!";
+    private string _title = "";
+    private string _content = "";
     private bool _hasPoll = true;
     private bool _isPinned = true;
-    private List<string>_options = new() { "Me sumo al asado ", "En duda / aviso el viernes ", "No llego "};
+    private List<string> _options = new() { "Me sumo 🥩", "En duda 🤔", "No llego ❌" };
+    private string _error = "";
+    private bool _wasOpen = false;
     private bool _saving = false;
+
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !_wasOpen)
+        {
+            _wasOpen = true;
+            _title = "";
+            _content = "";
+            _hasPoll = true;
+            _isPinned = true;
+            _options = new() { "Me sumo 🥩", "En duda 🤔", "No llego ❌" };
+            _error = "";
+        }
+        else if (!IsOpen && _wasOpen)
+        {
+            _wasOpen = false;
+        }
+    }
 
     private void ResetAsadoPreset()
     {
         _title = "Asado del equipo este sábado post-partido";
         _content = "Muchachos, después del partido prendemos el fuego en el club. Voten para calcular la carne y bebidas.";
-        _options = new() { "Me sumo al asado ", "En duda / aviso el viernes ", "No llego "};
+        _options = new() { "Me sumo al asado 🥩", "En duda / aviso el viernes 🤔", "No llego ❌" };
         _hasPoll = true;
+        _error = "";
     }
 
     private async Task Close()
@@ -124,11 +152,23 @@
 
     private async Task SaveAnnouncement()
     {
-        if (string.IsNullOrWhiteSpace(_title) || _saving) return;
+        if (_saving) return;
+        _error = "";
+        if (string.IsNullOrWhiteSpace(_title))
+        {
+            _error = "Escribe un título para el comunicado.";
+            return;
+        }
+        var cleanOptions = _hasPoll ? _options.Select(o => o.Trim()).Where(o => !string.IsNullOrEmpty(o)).ToList() : new();
+        if (_hasPoll && cleanOptions.Count < 2)
+        {
+            _error = "Si incluyes encuesta, escribe al menos 2 opciones.";
+            return;
+        }
         _saving = true;
         try
         {
-            await SaveAnnouncementCore();
+            await SaveAnnouncementCore(cleanOptions);
         }
         finally
         {
@@ -136,7 +176,7 @@
         }
     }
 
-    private async Task SaveAnnouncementCore()
+    private async Task SaveAnnouncementCore(List<string> cleanOptions)
     {
         var user = TeamService.GetCurrentUser();
         var announcement = new TeamAnnouncement
@@ -145,7 +185,7 @@
             Content = _content.Trim(),
             AuthorName = $"{user.Nickname} ({user.Role})",
             HasPoll = _hasPoll,
-            PollOptions = _hasPoll ? _options.Where(o => !string.IsNullOrWhiteSpace(o)).ToList() : new(),
+            PollOptions = cleanOptions,
             IsPinned = _isPinned,
             IsActive = true,
             CreatedAt = DateTime.UtcNow

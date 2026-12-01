@@ -436,7 +436,7 @@
     private async Task SaveMatchCore()
     {
         _saveError = "";
-        DateTime fullDate = _matchDate.Date.Add(_matchTime.ToTimeSpan());
+        DateTime fullDate = DateTime.SpecifyKind(_matchDate.Date.Add(_matchTime.ToTimeSpan()), DateTimeKind.Local);
 
         if (string.IsNullOrWhiteSpace(_locationUrl) && !string.IsNullOrWhiteSpace(_locationName))
         {

@@ -8,6 +8,10 @@
     var ourPos = standings.FindIndex(s => s.IsOurTeam) + 1;
     var scorers = TeamService.GetTopScorers();
     var pichichi = scorers.OrderByDescending(s => s.Value).FirstOrDefault();
+    var pichichiPlayer = !string.IsNullOrEmpty(pichichi.Key) ? TeamService.GetProfileById(pichichi.Key) : null;
+    var pichichiName = pichichiPlayer != null
+        ? (!string.IsNullOrWhiteSpace(pichichiPlayer.Nickname) ? pichichiPlayer.Nickname : pichichiPlayer.FullName)
+        : pichichi.Key;
 
     <div class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-in">
         <div class="bg-surface border border-line2 w-full max-w-lg rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
@@ -64,7 +68,7 @@
                         <div class="bg-surface p-2 rounded-lg border border-line">
                             <div class="text-[10px] text-muted">Pichichi Actual</div>
                             <div class="font-cond font-extrabold text-base text-ink truncate">
-                                @(!string.IsNullOrEmpty(pichichi.Key) ? $"{pichichi.Key} ({pichichi.Value})" : "-")
+                                @(!string.IsNullOrEmpty(pichichi.Key) ? $"{pichichiName} ({pichichi.Value})" : "-")
                             </div>
                         </div>
                         <div class="bg-surface p-2 rounded-lg border border-line">

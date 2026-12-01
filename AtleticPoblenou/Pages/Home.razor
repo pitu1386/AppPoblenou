@@ -35,7 +35,7 @@ else
                             OnOpenCreateTeam="OpenCreateTeam"
                             OnOpenEditTeam="OpenEditTeam"
                             OnOpenCreateAnnouncement="() => _showCreateAnnouncementModal = true"
-                            OnOpenRoundResults="() => _showRoundResultsModal = true" />
+                            OnOpenRoundResults="OpenRoundResults" />
                 break;
 
             case "payments":
@@ -60,7 +60,7 @@ else
                           OnOpenCreateAnnouncement="() => _showCreateAnnouncementModal = true"
                           OnAddExpense="OpenAddExpense"
                           OnOpenDbModal="() => _showDbModal = true"
-                          OnOpenRoundResults="() => _showRoundResultsModal = true"
+                          OnOpenRoundResults="() => OpenRoundResults(null)"
                           OnOpenPlayerSheet="OpenPlayerSheet" />
                 break;
         }
@@ -71,7 +71,7 @@ else
     <CreateMatchModal @bind-IsOpen="_showCreateMatchModal" TargetMatch="_selectedMatchForEdit" />
     <RecordResultModal @bind-IsOpen="_showRecordResultModal" TargetMatch="_selectedMatchForScore" />
     <MatchReportViewModal @bind-IsOpen="_showMatchReportViewModal" TargetMatch="_selectedMatchForView" />
-    <RoundResultsModal @bind-IsOpen="_showRoundResultsModal" OnOpenDetailedReport="OpenRecordResult" />
+    <RoundResultsModal @bind-IsOpen="_showRoundResultsModal" InitialRound="_roundResultsInitialRound" OnOpenDetailedReport="OpenRecordResult" />
     <DirectPaymentModal @bind-IsOpen="_showDirectPaymentModal" PreselectedPlayerId="@_selectedPlayerForPayment" TargetPayment="_selectedPaymentForEdit" />
     <PlayerSheetModal @bind-IsOpen="_showPlayerSheetModal" TargetProfile="_selectedProfileForSheet" />
     <CreateTeamModal @bind-IsOpen="_showCreateTeamModal" TargetTeam="_selectedRivalForEdit" />
@@ -117,6 +117,7 @@ else
     private Match? _selectedMatchForScore;
     private Match? _selectedMatchForView;
     private Match? _selectedMatchForEdit;
+    private int? _roundResultsInitialRound;
     private string? _selectedPlayerForPayment;
     private Payment? _selectedPaymentForEdit;
     private TeamExpense? _selectedExpenseForEdit;
@@ -161,6 +162,12 @@ else
     {
         _selectedMatchForScore = match;
         _showRecordResultModal = true;
+    }
+
+    private void OpenRoundResults(int? round)
+    {
+        _roundResultsInitialRound = round;
+        _showRoundResultsModal = true;
     }
 
     private void OpenMatchReportView(Match match)

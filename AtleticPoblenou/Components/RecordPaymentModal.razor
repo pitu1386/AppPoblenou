@@ -74,6 +74,21 @@
     private PaymentMethod _method = PaymentMethod.Bizum;
     private string _notes = "";
     private bool _saving = false;
+    private string? _loadedPaymentId;
+
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && TargetPayment != null && TargetPayment.Id != _loadedPaymentId)
+        {
+            _loadedPaymentId = TargetPayment.Id;
+            _method = PaymentMethod.Bizum;
+            _notes = "";
+        }
+        else if (!IsOpen)
+        {
+            _loadedPaymentId = null;
+        }
+    }
 
     private async Task Close()
     {

@@ -250,11 +250,13 @@
     private ClubSettings _settings = new();
     private bool _savedSuccessfully = false;
     private bool _saving = false;
+    private bool _wasOpen = false;
 
     protected override void OnParametersSet()
     {
-        if (IsOpen)
+        if (IsOpen && !_wasOpen)
         {
+            _wasOpen = true;
             var current = TeamService.GetClubSettings();
             _settings = new ClubSettings
             {
@@ -276,6 +278,10 @@
                 SeasonHistory = new List<SeasonArchive>(current.SeasonHistory ?? new())
             };
             _savedSuccessfully = false;
+        }
+        else if (!IsOpen && _wasOpen)
+        {
+            _wasOpen = false;
         }
     }
 

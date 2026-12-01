@@ -150,7 +150,8 @@
                         var isDeactivated = !player.IsActive;
                         var posName = player.Position == Position.Portero ? "Portero" :
                                       player.Position == Position.Defensa ? "Defensa" :
-                                      player.Position == Position.Centrocampista ? "Mediocampista" : "Delantero";
+                                      player.Position == Position.Centrocampista ? "Mediocampista" :
+                                      player.Position == Position.CuerpoTecnico ? "Cuerpo Técnico" : "Delantero";
                         var goals = TeamService.GetMatchEvents().Count(e => e.PlayerId == player.Id && e.EventType == EventType.Goal);
                         var assists = TeamService.GetMatchEvents().Count(e => e.PlayerId == player.Id && e.EventType == EventType.Assist);
 

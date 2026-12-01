@@ -143,18 +143,19 @@
         _goalRows = new();
         foreach (var group in goalEvents.GroupBy(e => e.PlayerId))
         {
-            string? assistName = null;
-            if (group.Count() == 1)
+            var assistNames = new List<string>();
+            foreach (var g in group.Where(x => x.Minute.HasValue))
             {
-                var single = group.First();
-                var assist = assistEvents.FirstOrDefault(a => !usedAssistIds.Contains(a.Id) && a.Minute == single.Minute);
+                var assist = assistEvents.FirstOrDefault(a => !usedAssistIds.Contains(a.Id) && a.Minute == g.Minute);
                 if (assist != null)
                 {
                     usedAssistIds.Add(assist.Id);
-                    assistName = TeamService.GetProfileById(assist.PlayerId)?.Nickname;
+                    var nick = TeamService.GetProfileById(assist.PlayerId)?.Nickname;
+                    if (!string.IsNullOrWhiteSpace(nick)) assistNames.Add(nick);
                 }
             }
-            _goalRows.Add((TeamService.GetProfileById(group.Key), group.Count(), assistName));
+            var assistText = assistNames.Count > 0 ? string.Join(", ", assistNames) : null;
+            _goalRows.Add((TeamService.GetProfileById(group.Key), group.Count(), assistText));
         }
 
         _ownGoals = Math.Max(0, (TargetMatch.OurScore ?? 0) - _goalRows.Sum(g => g.Count));
