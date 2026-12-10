@@ -8,6 +8,7 @@
 
 :root {
     color-scheme: light;
+    --apn-zoom: 1;
 
     --c-app: 246 243 238;
     --c-surface: 255 255 255;
@@ -95,6 +96,12 @@ html, body {
     font-family: 'Barlow', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     background-color: rgb(var(--c-app));
     color: rgb(var(--c-ink));
+}
+
+/* Compensa el zoom en <html> para que min-h-screen siga cubriendo el 100% de la pantalla. */
+.min-h-screen {
+    min-height: calc(100vh / var(--apn-zoom, 1));
+    min-height: calc(100dvh / var(--apn-zoom, 1));
 }
 
 h1:focus {

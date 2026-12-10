@@ -29,6 +29,39 @@
             document.addEventListener('DOMContentLoaded', function () { apply(current); });
             apply(current);
         })();
+
+        // Escala de visualización (100, 90, 80, 70) para pantallas con texto o zoom del sistema muy grande.
+        (function () {
+            var KEY = 'apn-zoom';
+            var VALID = [100, 90, 80, 70];
+            function normalize(v) {
+                var n = parseInt(v, 10);
+                return VALID.indexOf(n) !== -1 ? n : 100;
+            }
+            function apply(pct) {
+                var n = normalize(pct);
+                var scale = n / 100;
+                document.documentElement.style.setProperty('--apn-zoom', String(scale));
+                if (n === 100) {
+                    document.documentElement.style.removeProperty('zoom');
+                } else {
+                    document.documentElement.style.zoom = String(scale);
+                }
+            }
+            var stored = null;
+            try { stored = localStorage.getItem(KEY); } catch (e) { }
+            var current = normalize(stored);
+            window.apnZoom = {
+                get: function () { return current; },
+                set: function (pct) {
+                    current = normalize(pct);
+                    try { localStorage.setItem(KEY, String(current)); } catch (e) { }
+                    apply(current);
+                }
+            };
+            document.addEventListener('DOMContentLoaded', function () { apply(current); });
+            apply(current);
+        })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Atlètic Poblenou - App de Veteranos</title>

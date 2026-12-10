@@ -32,6 +32,10 @@ public static class AppInfo
     /// </summary>
     public static readonly IReadOnlyList<(string Version, string[] Changes)> ReleaseNotes = new (string, string[])[]
     {
+        ("2.19.2", new[]
+        {
+            "🔍 Nuevo control «Tamaño de pantalla» (100%, 90%, 80%, 70%) en el menú de tu dorsal arriba a la derecha para achicar la vista si tenés la letra o el zoom del móvil muy grande.",
+        }),
         ("2.19.1", new[]
         {
             "⏳ En la portada y el fixture, si la hora del partido está «A confirmar», ya no se muestra una hora provisional ni cuenta atrás hasta que se confirme.",
